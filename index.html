@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Video Studio — Automatic Video Editor</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111827;--panel2:#182235;--line:#29364d;--text:#eef3ff;--muted:#9aa9c2;--accent:#8b5cf6;--accent2:#22d3ee;--good:#34d399}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1c1740 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px max(20px,calc((100% - 1180px)/2));border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:20px}
+.pill{font-size:12px;color:#c4b5fd;border:1px solid #6d55ba;border-radius:30px;padding:5px 10px}
+main{max-width:1180px;margin:30px auto;padding:0 20px}.hero{margin-bottom:24px}.hero h1{font-size:clamp(27px,4vw,42px);line-height:1.1;margin:0 0 10px}.grad{background:linear-gradient(90deg,#c4b5fd,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:var(--muted);max-width:720px;margin:0}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}.panel{background:linear-gradient(180deg,#141d2e,#101725);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 15px 45px #0003}.panel h2{font-size:17px;margin:0 0 15px}.drop{border:1.5px dashed #586783;border-radius:15px;padding:27px 15px;text-align:center;background:#0b1322;cursor:pointer;transition:.2s}.drop:hover,.drop.drag{border-color:var(--accent2);background:#111d31}.drop .big{font-size:34px}.drop strong{display:block;margin:7px 0}.drop small,.hint{color:var(--muted)}input,select,textarea{width:100%;background:#0a1220;border:1px solid #33425c;color:var(--text);border-radius:10px;padding:11px 12px;font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:#8b5cf6}textarea{min-height:105px;resize:vertical}.field{margin:15px 0}.field label{display:block;font-size:13px;color:#c4cfe2;margin-bottom:7px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:0;border-radius:11px;padding:12px 16px;font-weight:750;font-size:14px;cursor:pointer;color:white;background:linear-gradient(100deg,#7c3aed,#2563eb);width:100%;transition:.2s}.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.btn.secondary{background:#26344b;border:1px solid #40516d}.btnrow{display:flex;gap:10px;margin-top:16px}.btnrow>*{flex:1}.preview{width:100%;aspect-ratio:16/9;background:#060a12;border-radius:13px;display:grid;place-items:center;overflow:hidden;border:1px solid #28364e}.preview video{width:100%;height:100%;object-fit:contain}.preview .empty{color:#64748b;text-align:center;padding:20px}.filemeta{font-size:12px;color:var(--muted);margin-top:9px;overflow-wrap:anywhere}.progress{height:9px;background:#273247;border-radius:10px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#22d3ee);transition:width .2s}.status{font-size:13px;color:#cbd5e1;min-height:22px}.note{margin-top:18px;padding:13px 15px;border-radius:12px;background:#101e2d;border:1px solid #28445b;color:#b9cbe0;font-size:12px}.note b{color:#e5efff}.tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:20px;background:#29234b;color:#d8ccff;margin-left:5px}.download{display:none;margin-top:12px;text-decoration:none;text-align:center;padding:12px;border-radius:10px;background:#064e3b;color:#a7f3d0;font-weight:750}.check{display:flex;align-items:center;gap:8px;color:#cbd5e1;font-size:13px}.check input{width:auto}.sectionline{height:1px;background:#28364a;margin:18px 0}footer{text-align:center;color:#65748c;font-size:12px;padding:28px 15px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}header{padding:16px 20px}.panel{padding:16px}}@media(max-width:480px){.row{grid-template-columns:1fr}.btnrow{flex-direction:column}.pill{display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">✦</div><span>AI VIDEO STUDIO</span></div><span class="pill">BETA · LOCAL PROCESSING</span></header>
+<main>
+<section class="hero"><h1>Biến video thô thành <span class="grad">video hoàn chỉnh</span></h1><p>Tải video lên, mô tả ý tưởng và để Studio tự áp dụng cấu hình dựng. Video được xử lý ngay trên trình duyệt của bạn.</p></section>
+<div class="layout">
+<section class="panel">
+<h2>01 · Video đầu vào</h2>
+<div class="drop" id="drop"><div class="big">⬆</div><strong>Kéo thả video vào đây</strong><small>hoặc nhấn để chọn video · MP4, MOV, WEBM</small><input id="videoFile" type="file" accept="video/*" hidden></div>
+<div class="filemeta" id="fileMeta">Chưa chọn video</div>
+<div class="field"><label for="prompt">02 · Bạn muốn video trông như thế nào?</label><textarea id="prompt" placeholder="Ví dụ: Làm video quảng cáo sản phẩm 30 giây, phong cách TikTok năng động, khung dọc 9:16, có tiêu đề nổi bật và nhạc nền.">Tạo video ngắn phong cách TikTok, khung dọc 9:16, hình ảnh rõ nét, có tiêu đề nổi bật.</textarea><div class="hint">Mô tả bằng tiếng Việt tự nhiên. Studio sẽ đọc từ khóa để thiết lập bản dựng.</div></div>
+<div class="field"><label for="musicFile">Nhạc nền (không bắt buộc)</label><input id="musicFile" type="file" accept="audio/*"><div class="hint">Chỉ sử dụng nhạc bạn có quyền sử dụng.</div></div>
+<div class="field"><label for="titleText">Tiêu đề hiển thị trên video</label><input id="titleText" maxlength="90" placeholder="Ví dụ: SẢN PHẨM MỚI — ƯU ĐÃI HÔM NAY"></div>
+<div class="field"><label for="subtitleText">Dòng phụ đề / lời kêu gọi</label><input id="subtitleText" maxlength="140" placeholder="Ví dụ: Nhắn tin ngay để được tư vấn"></div>
+</section>
+<section class="panel">
+<h2>03 · Cấu hình bản dựng</h2>
+<div class="preview" id="preview"><div class="empty">▶<br>Video xem trước sẽ xuất hiện tại đây</div></div>
+<div class="filemeta" id="videoInfo">Chưa có video xem trước</div>
+<div class="row">
+<div class="field"><label for="ratio">Tỷ lệ khung hình</label><select id="ratio"><option value="9:16">9:16 · TikTok / Reels</option><option value="16:9">16:9 · YouTube</option><option value="1:1">1:1 · Instagram</option><option value="original">Giữ nguyên</option></select></div>
+<div class="field"><label for="quality">Chất lượng xuất</label><select id="quality"><option value="fast">Nhanh · 720p</option><option value="high" selected>Full HD · 1080p</option></select></div>
+</div>
+<div class="row">
+<div class="field"><label for="start">Cắt từ giây</label><input id="start" type="number" min="0" step="0.1" value="0"></div>
+<div class="field"><label for="duration">Thời lượng (giây, 0 = hết)</label><input id="duration" type="number" min="0" step="0.1" value="0"></div>
+</div>
+<div class="field"><label for="musicVolume">Âm lượng nhạc nền <span id="volLabel">25%</span></label><input id="musicVolume" type="range" min="0" max="100" value="25"></div>
+<label class="check"><input id="muteOriginal" type="checkbox"> Tắt âm thanh gốc</label>
+<div class="sectionline"></div>
+<button class="btn" id="renderBtn" disabled>✦ TỰ ĐỘNG DỰNG VIDEO</button>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="status" id="status">Chọn video để bắt đầu.</div>
+<a class="download" id="download" download="ai-video-studio.mp4">⬇ Tải video MP4 hoàn chỉnh</a>
+<div class="btnrow"><button class="btn secondary" id="resetBtn">Đặt lại</button><button class="btn secondary" id="loadBtn">Tải bộ xử lý video</button></div>
+<div class="note"><b>Lưu ý về bản Beta:</b> Bộ dựng hiện tự động áp dụng tỷ lệ, cắt thời lượng, ghép nhạc và lớp chữ theo mô tả/cấu hình. Tính năng AI hiểu từng cảnh, tự chọn khoảnh khắc đẹp, nhận diện lời nói và lồng tiếng tự nhiên cần tích hợp mô hình AI riêng ở giai đoạn tiếp theo. Không tải video lên máy chủ trong phiên bản này.</div>
+</section>
+</div>
+</main>
+<footer>AI Video Studio · Xử lý cục bộ bằng FFmpeg.wasm · Không thu thập video của bạn</footer>
+<script type="module">
+import { FFmpeg } from 'https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js';
+import { fetchFile, toBlobURL } from 'https://unpkg.com/@ffmpeg/util@0.12.1/dist/esm/index.js';
+
+const $ = id => document.getElementById(id);
+const ffmpeg = new FFmpeg();
+let sourceFile = null, musicFile = null, inputURL = null, outputURL = null, loaded = false;
+
+function setStatus(msg){$('status').textContent=msg}
+function setProgress(p){$('bar').style.width=Math.max(0,Math.min(100,p))+'%'}
+function fmtBytes(n){if(n<1024*1024)return (n/1024).toFixed(0)+' KB';return (n/1024/1024).toFixed(1)+' MB'}
+function cleanText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+async function loadEngine(){
+ if(loaded)return;
+ $('loadBtn').disabled=true; setStatus('Đang tải bộ xử lý video lần đầu…'); setProgress(3);
+ try{
+  const base='https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';
+  const coreURL=await toBlobURL(base+'/ffmpeg-core.js','text/javascript');
+  const wasmURL=await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm');
+  ffmpeg.on('progress',({progress})=>setProgress(15+Math.round(progress*80)));
+  ffmpeg.on('log',({message})=>{if(message && /error/i.test(message)) console.warn(message)});
+  await ffmpeg.load({coreURL,wasmURL});
+  loaded=true; $('loadBtn').textContent='✓ Bộ xử lý đã sẵn sàng'; setStatus('Bộ xử lý đã sẵn sàng.'); setProgress(0);
+ }catch(e){console.error(e);setStatus('Không tải được FFmpeg. Hãy thử Chrome/Edge mới nhất và kiểm tra kết nối mạng.');$('loadBtn').disabled=false;throw e}
+}
+$('loadBtn').addEventListener('click',()=>loadEngine().catch(()=>{}));
+
+function acceptVideo(file){
+ if(!file)return;
+ if(!file.type.startsWith('video/')){setStatus('Vui lòng chọn một tệp video hợp lệ.');return}
+ sourceFile=file;
+ $('fileMeta').textContent=file.name+' · '+fmtBytes(file.size);
+ if(inputURL)URL.revokeObjectURL(inputURL);
+ inputURL=URL.createObjectURL(file);
+ $('preview').innerHTML='';
+ const v=document.createElement('video');v.src=inputURL;v.controls=true;v.playsInline=true;
+ $('preview').appendChild(v);
+ v.onloadedmetadata=()=>{$('videoInfo').textContent=`${v.videoWidth} × ${v.videoHeight} · ${v.duration.toFixed(1)} giây`;$('duration').value=0;$('renderBtn').disabled=false};
+ $('renderBtn').disabled=false;setStatus('Đã nhận video. Bạn có thể nhập yêu cầu và dựng.');
+}
+$('drop').addEventListener('click',()=>$('videoFile').click());
+$('videoFile').addEventListener('change',e=>acceptVideo(e.target.files[0]));
+$('drop').addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('drag')});
+$('drop').addEventListener('dragleave',()=>$('drop').classList.remove('drag'));
+$('drop').addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('drag');acceptVideo(e.dataTransfer.files[0])});
+$('musicFile').addEventListener('change',e=>{musicFile=e.target.files[0]||null});
+$('musicVolume').addEventListener('input',e=>$('volLabel').textContent=e.target.value+'%');
+
+function inferPrompt(){
+ const p=$('prompt').value.toLowerCase();
+ if(p.includes('youtube')||p.includes('ngang')||p.includes('16:9'))$('ratio').value='16:9';
+ if(p.includes('tiktok')||p.includes('reels')||p.includes('dọc')||p.includes('9:16'))$('ratio').value='9:16';
+ if(p.includes('vuông')||p.includes('1:1'))$('ratio').value='1:1';
+ if(p.includes('720'))$('quality').value='fast';
+ const sec=p.match(/(\d+)\s*(giây|s)\b/);if(sec && Number(sec[1])>0)$('duration').value=sec[1];
+}
+$('prompt').addEventListener('change',inferPrompt);
+
+function makeOverlay(title,subtitle,w,h){
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+ function roundedRect(ctx,x0,y0,ww,hh,r){ctx.beginPath();ctx.roundRect(x0,y0,ww,hh,r);ctx.fill()}
+ if(title.trim()){
+  const size=Math.max(25,Math.round(w*.055));x.font=`800 ${size}px Arial`;x.textAlign='center';x.textBaseline='middle';
+  const max=w*.86;let words=title.trim().split(/\s+/),lines=[],line='';
+  for(const word of words){const test=line?line+' '+word:word;if(x.measureText(test).width>max&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);
+  lines.slice(0,3).forEach((t,i)=>{const yy=h*.13+i*(size*1.25);x.fillStyle='rgba(0,0,0,.58)';roundedRect(x,w*.07,yy-size*.65,w*.86,size*1.3,12);x.fillStyle='#fff';x.shadowColor='#000';x.shadowBlur=5;x.fillText(t,w/2,yy,max)});
+ }
+ if(subtitle.trim()){
+  const size=Math.max(20,Math.round(w*.035));x.font=`700 ${size}px Arial`;x.textAlign='center';x.textBaseline='middle';
+  const max=w*.88;let words=subtitle.trim().split(/\s+/),lines=[],line='';
+  for(const word of words){const test=line?line+' '+word:word;if(x.measureText(test).width>max&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);
+  const shown=lines.slice(0,2),boxH=shown.length*size*1.45+size*.7,base=h*.84;
+  x.fillStyle='rgba(0,0,0,.66)';roundedRect(x,w*.04,base-boxH/2,w*.92,boxH,14);
+  x.fillStyle='#fff';shown.forEach((t,i)=>x.fillText(t,w/2,base-(shown.length-1)*size*.72+i*size*1.45,max));
+ }
+ return c;
+}
+function canvasBlob(canvas){return new Promise(resolve=>canvas.toBlob(resolve,'image/png'))}
+
+$('renderBtn').addEventListener('click',async()=>{
+ if(!sourceFile)return;
+ $('renderBtn').disabled=true;$('download').style.display='none';setProgress(0);
+ try{
+  await loadEngine();
+  setStatus('Đang chuẩn bị video…');setProgress(8);
+  const ext=(sourceFile.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const inputName='source.'+ext, outputName='finished.mp4';
+  await ffmpeg.writeFile(inputName,await fetchFile(sourceFile));
+  const start=Math.max(0,Number($('start').value)||0), duration=Math.max(0,Number($('duration').value)||0);
+  const ratio=$('ratio').value, maxH=$('quality').value==='fast'?720:1080;
+  let vf='';
+  if(ratio==='9:16')vf=`scale=720:${maxH}:force_original_aspect_ratio=increase,crop=720:${maxH}`;
+  else if(ratio==='16:9')vf=`scale=${Math.round(maxH*16/9)}:${maxH}:force_original_aspect_ratio=increase,crop=${Math.round(maxH*16/9)}:${maxH}`;
+  else if(ratio==='1:1')vf=`scale=${maxH}:${maxH}:force_original_aspect_ratio=increase,crop=${maxH}:${maxH}`;
+  else vf=`scale='min(1920,iw)':'min(${maxH},ih)':force_original_aspect_ratio=decrease`;
+  vf+=',setsar=1';
+  const outW=ratio==='9:16'?720:ratio==='1:1'?maxH:ratio==='16:9'?Math.round(maxH*16/9):1280;
+  const outH=ratio==='original'?maxH:ratio==='9:16'?maxH:maxH;
+  const title=$('titleText').value, subtitle=$('subtitleText').value;
+  let args=['-y'];
+  if(start>0)args.push('-ss',String(start));
+  args.push('-i',inputName);
+  if(musicFile){await ffmpeg.writeFile('music.bin',await fetchFile(musicFile));args.push('-stream_loop','-1','-i','music.bin')}
+  const hasOverlay=!!(title.trim()||subtitle.trim());
+  if(hasOverlay){
+   const canvas=makeOverlay(title,subtitle,outW,outH);const blob=await canvasBlob(canvas);
+   await ffmpeg.writeFile('overlay.png',await fetchFile(blob));
+   args.push('-loop','1','-i','overlay.png');
+  }
+  const graph=[];
+  graph.push(`[0:v]${vf}[vbase]`);
+  let videoLabel='vbase';
+  if(hasOverlay){
+   const overlayIndex=musicFile?2:1;
+   graph.push(`[${overlayIndex}:v]format=rgba[ov]`);
+   graph.push(`[vbase][ov]overlay=0:0:shortest=1[vout]`);
+   videoLabel='vout';
+  }
+  if(musicFile){
+   const vol=(Number($('musicVolume').value)||0)/100;
+   if($('muteOriginal').checked){
+    graph.push(`[1:a]volume=${vol}[aout]`);
+   }else{
+    graph.push(`[0:a]volume=0.8[a0]`);
+    graph.push(`[1:a]volume=${vol}[a1]`);
+    graph.push(`[a0][a1]amix=inputs=2:duration=first:dropout_transition=2[aout]`);
+   }
+  }
+  args.push('-filter_complex',graph.join(';'),'-map',`[${videoLabel}]`);
+  if(musicFile)args.push('-map','[aout]');
+  else if(!$('muteOriginal').checked)args.push('-map','0:a?');
+  else args.push('-an');
+  if(duration>0)args.push('-t',String(duration));
+  args.push('-c:v','libx264','-preset','ultrafast','-crf',$('quality').value==='fast'?'27':'23','-pix_fmt','yuv420p');
+  if(musicFile||!$('muteOriginal').checked)args.push('-c:a','aac','-b:a','128k');
+  args.push('-movflags','+faststart',outputName);
+  setStatus('Đang dựng và mã hóa video. Không đóng tab trình duyệt…');setProgress(15);
+  await ffmpeg.exec(args);
+  const data=await ffmpeg.readFile(outputName);
+  const blob=new Blob([data.buffer],{type:'video/mp4'});
+  if(outputURL)URL.revokeObjectURL(outputURL);outputURL=URL.createObjectURL(blob);
+  $('download').href=outputURL;$('download').style.display='block';
+  $('download').download='ai-video-studio.mp4';
+  $('preview').innerHTML='';const v=document.createElement('video');v.src=outputURL;v.controls=true;v.playsInline=true;$('preview').appendChild(v);
+  $('videoInfo').textContent='Video đã dựng · '+fmtBytes(blob.size);
+  setProgress(100);setStatus('Hoàn tất! Video MP4 đã sẵn sàng để tải xuống.');
+ }catch(e){console.error(e);setStatus('Có lỗi khi dựng video: '+(e?.message||'Không xác định')+'. Thử video ngắn hơn hoặc định dạng MP4.');}
+ finally{$('renderBtn').disabled=false}
+});
+$('resetBtn').addEventListener('click',()=>{
+ sourceFile=null;musicFile=null;$('videoFile').value='';$('musicFile').value='';$('fileMeta').textContent='Chưa chọn video';$('videoInfo').textContent='Chưa có video xem trước';$('preview').innerHTML='<div class="empty">▶<br>Video xem trước sẽ xuất hiện tại đây</div>';$('renderBtn').disabled=true;$('download').style.display='none';$('bar').style.width='0%';setStatus('Đã đặt lại. Chọn video để bắt đầu.');
+ if(inputURL)URL.revokeObjectURL(inputURL);if(outputURL)URL.revokeObjectURL(outputURL);
+});
+</script>
+</body>
+</html>
